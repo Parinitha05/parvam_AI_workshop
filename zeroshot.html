@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Student Registration</title>
+    <style>
+        body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:#f6f8fa; color:#111; padding:24px; }
+        .card { max-width:480px; margin:0 auto; background:#fff; padding:20px; border-radius:8px; box-shadow:0 6px 18px rgba(0,0,0,.06); }
+        h1 { font-size:1.2rem; margin:0 0 12px; }
+        label { display:block; margin:12px 0 6px; font-weight:600; font-size:.9rem; }
+        input, select, button { width:100%; padding:10px 12px; border:1px solid #d1d5db; border-radius:6px; font-size:1rem; }
+        input:invalid, select:invalid { border-color:#ef4444; }
+        .row { display:flex; gap:12px; }
+        .small { flex:1; }
+        .help { font-size:.85rem; color:#6b7280; margin-top:6px; }
+        .msg { margin-top:12px; font-weight:600; }
+        .success { color: #065f46; background:#ecfdf5; padding:8px; border-radius:6px; }
+        .error { color:#7f1d1d; background:#ffefef; padding:8px; border-radius:6px; }
+        button { background:#0369a1; color:#fff; border:none; cursor:pointer; margin-top:12px; }
+        button:active { transform:translateY(1px); }
+    </style>
+</head>
+<body>
+    <main class="card" aria-live="polite">
+        <h1>Student Registration</h1>
+
+        <form id="regForm" novalidate>
+            <label for="name">Full name</label>
+            <input id="name" name="name" type="text" required
+                         pattern="^[A-Za-zÀ-ÖØ-öø-ÿ\s'\-\.]{2,60}$"
+                         title="Enter a valid name (letters, spaces, - ' . allowed, 2-60 chars)">
+
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" required
+                         title="Enter a valid email address">
+
+            <label for="phone">Phone number</label>
+            <input id="phone" name="phone" type="tel" required
+                         pattern="^\+?\d{10,15}$"
+                         title="Enter 10–15 digits. Optional leading + (e.g. +1234567890)">
+
+            <label for="class">Class</label>
+            <select id="class" name="class" required>
+                <option value="" disabled selected>Select class</option>
+                <option>Nursery</option>
+                <option>KG</option>
+                <option>1</option>
+                <option>2</option>
+                <option>3</option>
+                <option>4</option>
+                <option>5</option>
+                <option>6</option>
+                <option>7</option>
+                <option>8</option>
+                <option>9</option>
+                <option>10</option>
+                <option>11</option>
+                <option>12</option>
+            </select>
+
+            <div class="help">All fields are required. Phone accepts digits with optional leading +.</div>
+
+            <button type="submit">Register</button>
+
+            <div id="message" class="msg" role="status" aria-live="polite"></div>
+        </form>
+    </main>
+
+    <script>
+        // Basic client-side validation and friendly messages.
+        const form = document.getElementById('regForm');
+        const nameEl = document.getElementById('name');
+        const emailEl = document.getElementById('email');
+        const phoneEl = document.getElementById('phone');
+        const classEl = document.getElementById('class');
+        const msg = document.getElementById('message');
+
+        // Clear custom validity on input so built-in validation runs fresh.
+        [nameEl, emailEl, phoneEl, classEl].forEach(el => {
+            el.addEventListener('input', () => {
+                el.setCustomValidity('');
+                msg.textContent = '';
+                msg.className = 'msg';
+            });
+        });
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            // Custom checks (phone and name patterns are already present as pattern attributes,
+            // but this gives clearer messages)
+            const phoneRegex = /^\+?\d{10,15}$/;
+            if (!phoneRegex.test(phoneEl.value.trim())) {
+                phoneEl.setCustomValidity('Phone must be 10–15 digits; optional leading + allowed.');
+            } else {
+                phoneEl.setCustomValidity('');
+            }
+
+            // Ensure a class was selected
+            if (!classEl.value) {
+                classEl.setCustomValidity('Please select a class.');
+            } else {
+                classEl.setCustomValidity('');
+            }
+
+            if (!form.checkValidity()) {
+                // show browser-native message for first invalid field
+                const firstInvalid = form.querySelector(':invalid');
+                if (firstInvalid) firstInvalid.reportValidity();
+                msg.textContent = 'Please fix the highlighted fields.';
+                msg.className = 'msg error';
+                return;
+            }
+
+            // Simulate successful submission
+            msg.textContent = 'Registration successful.';
+            msg.className = 'msg success';
+
+            // Example: collect data (ready for sending to server)
+            const data = {
+                name: nameEl.value.trim(),
+                email: emailEl.value.trim(),
+                phone: phoneEl.value.trim(),
+                class: classEl.value
+            };
+            console.log('Registration data:', data);
+
+            form.reset();
+        });
+    </script>
+</body>
+</html>

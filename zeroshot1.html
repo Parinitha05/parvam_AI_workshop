@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Teacher Registration</title>
+    <style>
+        body { font-family: Arial, sans-serif; background:#f6f8fb; color:#111; padding:20px; }
+        .container { max-width:800px; margin:0 auto; background:#fff; padding:20px; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,.08); }
+        h1 { margin-top:0; font-size:1.6rem; }
+        form > div { margin-bottom:12px; display:flex; gap:12px; flex-wrap:wrap; }
+        label { min-width:140px; align-self:center; font-weight:600; }
+        input[type="text"], input[type="email"], input[type="tel"], input[type="password"], input[type="number"], input[type="date"], select, textarea {
+            flex:1 1 300px; padding:8px 10px; border:1px solid #cfd8e3; border-radius:4px; font-size:0.95rem;
+        }
+        textarea { min-height:80px; resize:vertical; }
+        .small { font-size:0.85rem; color:#666; }
+        .row { display:flex; gap:12px; width:100%; }
+        .half { flex:1; }
+        .error { color:#b00020; font-size:0.85rem; }
+        .preview { width:80px; height:80px; object-fit:cover; border-radius:6px; border:1px solid #ddd; }
+        .actions { text-align:right; margin-top:16px; }
+        button { background:#0b5fff; color:#fff; border:none; padding:10px 16px; border-radius:6px; cursor:pointer; font-weight:600; }
+        button:disabled { opacity:.6; cursor:not-allowed; }
+        .checkbox { align-items:center; display:flex; gap:8px; }
+        ul { margin:8px 0 0 18px; padding:0; color:#444; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Teacher Registration Form</h1>
+        <form id="regForm" novalidate>
+            <div>
+                <label for="teacherId">Teacher ID</label>
+                <input id="teacherId" name="teacherId" type="text" pattern="^[A-Za-z0-9_-]{3,20}$" required
+                             title="3-20 characters: letters, numbers, underscore or hyphen">
+            </div>
+
+            <div>
+                <label for="firstName">First name</label>
+                <input id="firstName" name="firstName" type="text" pattern="^[A-Za-z '-]{2,50}$" required
+                             title="Only letters, spaces, apostrophes or hyphens (2-50 chars)">
+            </div>
+
+            <div>
+                <label for="lastName">Last name</label>
+                <input id="lastName" name="lastName" type="text" pattern="^[A-Za-z '-]{2,50}$" required>
+            </div>
+
+            <div>
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" required>
+            </div>
+
+            <div>
+                <label for="phone">Phone</label>
+                <input id="phone" name="phone" type="tel" required
+                             pattern="^\+?[0-9]{7,15}$"
+                             title="Digits only, optional leading +, 7-15 digits">
+            </div>
+
+            <div class="row">
+                <div class="half">
+                    <label for="dob">Date of birth</label>
+                    <input id="dob" name="dob" type="date" required>
+                </div>
+                <div class="half">
+                    <label for="gender">Gender</label>
+                    <select id="gender" name="gender" required>
+                        <option value="">Select...</option>
+                        <option>Female</option>
+                        <option>Male</option>
+                        <option>Non-binary</option>
+                        <option>Prefer not to say</option>
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <label for="qualification">Qualification</label>
+                <select id="qualification" name="qualification" required>
+                    <option value="">Select highest qualification</option>
+                    <option>B.Ed</option>
+                    <option>M.Ed</option>
+                    <option>M.A. Education</option>
+                    <option>Ph.D.</option>
+                    <option>Other</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="department">Department</label>
+                <input id="department" name="department" type="text" required>
+            </div>
+
+            <div>
+                <label for="subjects">Subjects (choose at least one)</label>
+                <select id="subjects" name="subjects" multiple size="5" required>
+                    <option>Mathematics</option>
+                    <option>Physics</option>
+                    <option>Chemistry</option>
+                    <option>Biology</option>
+                    <option>English</option>
+                    <option>History</option>
+                    <option>Geography</option>
+                    <option>Computer Science</option>
+                </select>
+            </div>
+
+            <div class="row">
+                <div class="half">
+                    <label for="experience">Teaching experience (years)</label>
+                    <input id="experience" name="experience" type="number" min="0" max="60" step="1" value="0" required>
+                </div>
+                <div class="half">
+                    <label for="salary">Expected salary (annual)</label>
+                    <input id="salary" name="salary" type="number" min="0" step="1000" required>
+                </div>
+            </div>
+
+            <div>
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" required
+                             pattern="(?=^.{8,}$)(?=.*[A-Z])(?=.*[a-z])(?=.*\d).*$"
+                             title="Min 8 chars, include upper & lower case letters and a number">
+            </div>
+
+            <div>
+                <label for="confirmPassword">Confirm password</label>
+                <input id="confirmPassword" name="confirmPassword" type="password" required>
+            </div>
+
+            <div>
+                <label for="resume">Resume (PDF)</label>
+                <input id="resume" name="resume" type="file" accept="application/pdf" required>
+                <div class="small">Max 2 MB. Accepted: .pdf</div>
+            </div>
+
+            <div>
+                <label for="photo">Photo</label>
+                <div style="flex:1 1 300px; display:flex; gap:12px; align-items:center;">
+                    <input id="photo" name="photo" type="file" accept="image/png,image/jpeg" required>
+                    <img id="photoPreview" class="preview" alt="Preview" src="">
+                    <div class="small">JPG/PNG, max 2 MB</div>
+                </div>
+            </div>
+
+            <div>
+                <label for="address">Address</label>
+                <textarea id="address" name="address" required></textarea>
+            </div>
+
+            <div>
+                <label></label>
+                <div class="checkbox">
+                    <input id="terms" name="terms" type="checkbox" required>
+                    <label for="terms" style="font-weight:600; font-size:.95rem;">I confirm that the information provided is accurate</label>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button type="submit" id="submitBtn">Register</button>
+            </div>
+
+            <div id="formErrors" class="error" aria-live="polite"></div>
+        </form>
+    </div>
+
+    <script>
+        (function(){
+            const form = document.getElementById('regForm');
+            const dob = document.getElementById('dob');
+            const subjects = document.getElementById('subjects');
+            const password = document.getElementById('password');
+            const confirmPassword = document.getElementById('confirmPassword');
+            const photo = document.getElementById('photo');
+            const photoPreview = document.getElementById('photoPreview');
+            const resume = document.getElementById('resume');
+            const formErrors = document.getElementById('formErrors');
+
+            const MAX_FILE_BYTES = 2 * 1024 * 1024; // 2MB
+
+            photo.addEventListener('change', () => {
+                const f = photo.files[0];
+                photoPreview.src = '';
+                if (!f) return;
+                if (!/^image\/(jpeg|png)$/.test(f.type) || f.size > MAX_FILE_BYTES) {
+                    alert('Photo must be JPG/PNG and less than 2 MB.');
+                    photo.value = '';
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = e => photoPreview.src = e.target.result;
+                reader.readAsDataURL(f);
+            });
+
+            resume.addEventListener('change', () => {
+                const f = resume.files[0];
+                if (!f) return;
+                if (f.type !== 'application/pdf' || f.size > MAX_FILE_BYTES) {
+                    alert('Resume must be a PDF and less than 2 MB.');
+                    resume.value = '';
+                }
+            });
+
+            function calculateAge(dateString) {
+                if (!dateString) return 0;
+                const today = new Date();
+                const birth = new Date(dateString);
+                let age = today.getFullYear() - birth.getFullYear();
+                const m = today.getMonth() - birth.getMonth();
+                if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
+                return age;
+            }
+
+            form.addEventListener('submit', (e) => {
+                formErrors.textContent = '';
+                let errors = [];
+
+                // Built-in validity
+                if (!form.checkValidity()) {
+                    errors.push('Please fill all required fields correctly.');
+                }
+
+                // Age validation: teacher must be >= 21
+                const age = calculateAge(dob.value);
+                if (age < 21) errors.push('Teacher must be at least 21 years old.');
+
+                // Subjects: ensure at least one selected
+                const selectedSubjects = Array.from(subjects.options).filter(o => o.selected).map(o => o.value);
+                if (selectedSubjects.length === 0) errors.push('Select at least one subject.');
+
+                // Password match
+                if (password.value !== confirmPassword.value) errors.push('Passwords do not match.');
+
+                // Additional file checks (in case file API not supported above)
+                if (photo.files.length === 0) errors.push('Upload a photo.');
+                else {
+                    const p = photo.files[0];
+                    if (!/^image\/(jpeg|png)$/.test(p.type) || p.size > MAX_FILE_BYTES) errors.push('Photo must be JPG/PNG and less than 2 MB.');
+                }
+                if (resume.files.length === 0) errors.push('Upload a resume (PDF).');
+                else {
+                    const r = resume.files[0];
+                    if (r.type !== 'application/pdf' || r.size > MAX_FILE_BYTES) errors.push('Resume must be a PDF and less than 2 MB.');
+                }
+
+                if (errors.length) {
+                    e.preventDefault();
+                    formErrors.innerHTML = errors.map(x => '• ' + x).join('<br>');
+                    // Focus first invalid control
+                    const firstInvalid = form.querySelector(':invalid');
+                    if (firstInvalid) firstInvalid.focus();
+                } else {
+                    // Form would be submitted to server. For demo, prevent default and show summary.
+                    e.preventDefault();
+                    const summary = {
+                        teacherId: form.teacherId.value,
+                        name: form.firstName.value + ' ' + form.lastName.value,
+                        email: form.email.value,
+                        phone: form.phone.value,
+                        age: age,
+                        qualification: form.qualification.value,
+                        department: form.department.value,
+                        subjects: selectedSubjects,
+                        experience: form.experience.value,
+                        salary: form.salary.value
+                    };
+                    alert('Registration successful.\n\n' + JSON.stringify(summary, null, 2));
+                    form.reset();
+                    photoPreview.src = '';
+                }
+            });
+
+            // Improve UX: custom validity messages for password complexity
+            password.addEventListener('input', () => {
+                const re = /(?=^.{8,}$)(?=.*[A-Z])(?=.*[a-z])(?=.*\d).*$/;
+                password.setCustomValidity(re.test(password.value) ? '' : 'Min 8 chars, include upper & lower case letters and a number');
+            });
+
+        })();
+    </script>
+</body>
+</html>

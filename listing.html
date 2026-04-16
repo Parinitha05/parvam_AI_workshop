@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>Student Listing - Search, Filter, Pagination</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <style>
+        body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial; padding:20px; max-width:900px; margin:auto; }
+        .controls { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px; align-items:center; }
+        label { font-size:13px; display:flex; gap:6px; align-items:center; }
+        input[type="search"], select { padding:6px 8px; border:1px solid #ccc; border-radius:4px; font-size:14px; }
+        button { padding:6px 10px; border-radius:4px; border:1px solid #888; background:#f4f4f4; cursor:pointer; }
+        table { width:100%; border-collapse:collapse; margin-top:8px; }
+        th, td { text-align:left; padding:8px; border-bottom:1px solid #e6e6e6; font-size:14px; }
+        th { background:#fafafa; position:sticky; top:0; z-index:1; }
+        .pager { display:flex; gap:6px; align-items:center; margin-top:12px; flex-wrap:wrap; }
+        .page-btn { padding:6px 8px; border-radius:4px; border:1px solid #ddd; background:white; cursor:pointer; }
+        .page-btn.active { background:#0078d4; color:white; border-color:#0078d4; }
+        .page-btn:disabled { opacity:0.5; cursor:default; }
+        .meta { color:#666; font-size:13px; margin-top:8px; }
+        @media (max-width:640px){ .controls{ flex-direction:column; align-items:flex-start } th, td{ font-size:13px } }
+    </style>
+</head>
+<body>
+    <h1>Students</h1>
+
+    <div class="controls">
+        <label>Search: <input id="search" type="search" placeholder="Search by name or ID" /></label>
+        <label>Class:
+            <select id="filterClass">
+                <option value="">All</option>
+            </select>
+        </label>
+        <label>Page size:
+            <select id="pageSize">
+                <option value="5">5</option>
+                <option value="10" selected>10</option>
+                <option value="20">20</option>
+            </select>
+        </label>
+        <button id="clear">Clear</button>
+    </div>
+
+    <div class="meta" id="meta"></div>
+
+    <table id="studentsTable" aria-live="polite">
+        <thead>
+            <tr>
+                <th style="width:80px">ID</th>
+                <th>Name</th>
+                <th>Age</th>
+                <th>Class</th>
+                <th>Score</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <div class="pager" id="pager"></div>
+
+    <script>
+        const students = [
+            { id: 'S001', name: 'Aarav Kumar', age: 14, class: '8A', score: 82 },
+            { id: 'S002', name: 'Maya Patel', age: 13, class: '7B', score: 91 },
+            { id: 'S003', name: 'Rohan Singh', age: 15, class: '9A', score: 76 },
+            { id: 'S004', name: 'Sana Khan', age: 12, class: '6C', score: 88 },
+            { id: 'S005', name: 'Imran Qureshi', age: 14, class: '8B', score: 69 },
+            { id: 'S006', name: 'Nisha Reddy', age: 13, class: '7A', score: 74 },
+            { id: 'S007', name: 'Arjun Mehta', age: 15, class: '9B', score: 95 },
+            { id: 'S008', name: 'Leela Fernandes', age: 12, class: '6A', score: 86 },
+            { id: 'S009', name: 'Kabir Shah', age: 14, class: '8C', score: 79 },
+            { id: 'S010', name: 'Priya Nair', age: 13, class: '7C', score: 92 },
+            { id: 'S011', name: 'Vikram Desai', age: 15, class: '9C', score: 65 },
+            { id: 'S012', name: 'Anika Bose', age: 12, class: '6B', score: 87 },
+            { id: 'S013', name: 'Dev Malhotra', age: 14, class: '8A', score: 83 },
+            { id: 'S014', name: 'Meera Joshi', age: 13, class: '7B', score: 70 },
+            { id: 'S015', name: 'Rhea Gupta', age: 15, class: '9A', score: 94 },
+            { id: 'S016', name: 'Tanay Verma', age: 12, class: '6C', score: 78 },
+            { id: 'S017', name: 'Fatima Sheikh', age: 14, class: '8B', score: 89 },
+            { id: 'S018', name: 'Karan Bhatt', age: 13, class: '7A', score: 68 },
+            { id: 'S019', name: 'Isha Kapoor', age: 15, class: '9B', score: 90 },
+            { id: 'S020', name: 'Zain Ahmed', age: 12, class: '6A', score: 80 },
+        ];
+
+        const tbody = document.querySelector('#studentsTable tbody');
+        const searchEl = document.getElementById('search');
+        const filterClassEl = document.getElementById('filterClass');
+        const pageSizeEl = document.getElementById('pageSize');
+        const pagerEl = document.getElementById('pager');
+        const metaEl = document.getElementById('meta');
+        const clearBtn = document.getElementById('clear');
+
+        let state = { query: '', class: '', pageSize: Number(pageSizeEl.value), page: 1 };
+
+        function populateClassFilter() {
+            const classes = Array.from(new Set(students.map(s => s.class))).sort();
+            classes.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c;
+                opt.textContent = c;
+                filterClassEl.appendChild(opt);
+            });
+        }
+
+        function applyFilters() {
+            const q = state.query.trim().toLowerCase();
+            return students.filter(s => {
+                const matchesQuery = !q || s.name.toLowerCase().includes(q) || s.id.toLowerCase().includes(q);
+                const matchesClass = !state.class || s.class === state.class;
+                return matchesQuery && matchesClass;
+            });
+        }
+
+        function renderTable() {
+            const filtered = applyFilters();
+            const total = filtered.length;
+            const pageSize = state.pageSize;
+            const totalPages = Math.max(1, Math.ceil(total / pageSize));
+            if (state.page > totalPages) state.page = totalPages;
+            if (state.page < 1) state.page = 1;
+            const start = (state.page - 1) * pageSize;
+            const pageItems = filtered.slice(start, start + pageSize);
+
+            tbody.innerHTML = '';
+            if (pageItems.length === 0) {
+                const tr = document.createElement('tr');
+                const td = document.createElement('td');
+                td.colSpan = 5;
+                td.textContent = 'No students found.';
+                td.style.color = '#555';
+                tr.appendChild(td);
+                tbody.appendChild(tr);
+            } else {
+                for (const s of pageItems) {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${s.id}</td>
+                        <td>${s.name}</td>
+                        <td>${s.age}</td>
+                        <td>${s.class}</td>
+                        <td>${s.score}</td>
+                    `;
+                    tbody.appendChild(tr);
+                }
+            }
+
+            const from = total === 0 ? 0 : start + 1;
+            const to = start + pageItems.length;
+            metaEl.textContent = `Showing ${from}-${to} of ${total} students. Page ${state.page} of ${totalPages}.`;
+            renderPager(totalPages);
+        }
+
+        function renderPager(totalPages) {
+            pagerEl.innerHTML = '';
+            const prev = document.createElement('button');
+            prev.textContent = 'Prev';
+            prev.className = 'page-btn';
+            prev.disabled = state.page === 1;
+            prev.addEventListener('click', () => { if (state.page > 1) { state.page--; renderTable(); } });
+            pagerEl.appendChild(prev);
+
+            const maxButtons = 7;
+            let start = Math.max(1, state.page - Math.floor(maxButtons / 2));
+            let end = start + maxButtons - 1;
+            if (end > totalPages) { end = totalPages; start = Math.max(1, end - maxButtons + 1); }
+
+            if (start > 1) {
+                addPageButton(1);
+                if (start > 2) addEllipsis();
+            }
+            for (let i = start; i <= end; i++) addPageButton(i);
+            if (end < totalPages) {
+                if (end < totalPages - 1) addEllipsis();
+                addPageButton(totalPages);
+            }
+
+            const next = document.createElement('button');
+            next.textContent = 'Next';
+            next.className = 'page-btn';
+            next.disabled = state.page === totalPages;
+            next.addEventListener('click', () => { if (state.page < totalPages) { state.page++; renderTable(); } });
+            pagerEl.appendChild(next);
+
+            function addPageButton(i) {
+                const btn = document.createElement('button');
+                btn.textContent = String(i);
+                btn.className = 'page-btn' + (i === state.page ? ' active' : '');
+                btn.addEventListener('click', () => { state.page = i; renderTable(); });
+                pagerEl.appendChild(btn);
+            }
+            function addEllipsis() {
+                const span = document.createElement('span');
+                span.textContent = '...';
+                span.style.margin = '0 6px';
+                span.style.color = '#666';
+                pagerEl.appendChild(span);
+            }
+        }
+
+        // events
+        searchEl.addEventListener('input', (e) => { state.query = e.target.value; state.page = 1; renderTable(); });
+        filterClassEl.addEventListener('change', (e) => { state.class = e.target.value; state.page = 1; renderTable(); });
+        pageSizeEl.addEventListener('change', (e) => { state.pageSize = Number(e.target.value); state.page = 1; renderTable(); });
+        clearBtn.addEventListener('click', () => {
+            searchEl.value = '';
+            filterClassEl.value = '';
+            pageSizeEl.value = '10';
+            state = { query: '', class: '', pageSize: 10, page: 1 };
+            renderTable();
+        });
+
+        populateClassFilter();
+        renderTable();
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === '/' && document.activeElement !== searchEl) { e.preventDefault(); searchEl.focus(); }
+        });
+    </script>
+</body>
+</html>
